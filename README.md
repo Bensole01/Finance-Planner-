@@ -82,7 +82,7 @@ Free routing has request limits and billing guards. HTTP 402 can indicate exhaus
 5. Deploy normally. The `_redirects` file contains `/* /index.html 200`; it is a non-looping SPA fallback.
 6. Do not add a root `404.html` or a second catch-all redirect.
 
-For optional Workers Static Assets, copy `wrangler.jsonc.example` to `wrangler.jsonc`, keep `assets.directory` as `./dist/`, and use `not_found_handling: "single-page-application"`.
+For Workers Static Assets, build with `npm run build`, then deploy with `npx wrangler deploy`. The Cloudflare dashboard must serve the built `dist` assets rather than its default Hello World worker. `wrangler.jsonc` configures `assets.directory` as `./dist/` and `not_found_handling` as `single-page-application`; `public/_redirects` remains for Pages compatibility.
 
 ## GitHub Pages and CI
 
