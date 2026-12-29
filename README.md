@@ -79,10 +79,10 @@ Free routing has request limits and billing guards. HTTP 402 can indicate exhaus
 2. Set build command to `npm run build`.
 3. Set output directory to `dist`.
 4. Set `VITE_SUPABASE_URL` and one public key variable if cloud sync is used.
-5. Deploy normally. The `_redirects` file contains `/* /index.html 200`; it is a non-looping SPA fallback.
+5. Deploy normally. The Pages-only `_redirects` file contains `/* /index.html 200` as the SPA fallback.
 6. Do not add a root `404.html` or a second catch-all redirect.
 
-For Workers Static Assets, build with `npm run build`, then deploy with `npx wrangler deploy`. The Cloudflare dashboard must serve the built `dist` assets rather than its default Hello World worker. `wrangler.jsonc` configures `assets.directory` as `./dist/` and `not_found_handling` as `single-page-application`; `public/_redirects` remains for Pages compatibility.
+For Workers Static Assets, set the build command to `npm run build` and the deploy command to `npm run deploy:workers`. The deploy script temporarily omits `dist/_redirects` because Workers Static Assets rejects the Pages catch-all fallback as an infinite redirect; the source file remains available for Pages deployments, while Wrangler's `not_found_handling` serves the SPA. The Cloudflare dashboard must deploy the built `dist` assets rather than its default Hello World worker.
 
 ## GitHub Pages and CI
 
