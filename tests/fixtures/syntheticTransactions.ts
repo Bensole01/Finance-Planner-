@@ -1,0 +1,3 @@
+import type { Account,Transaction } from '../../src/types/finance';
+export const syntheticAccount:Account={id:'acct-1',workspaceId:'personal',name:'Test Account',balance:100000,openingBalance:100000,balanceAsOf:'2026-12-29T10:00:00+01:00',type:'bank',accountRole:'spending',provider:'other',includeInSafeToSpend:true,createdAt:'2026-12-29T10:00:00+01:00',updatedAt:'2026-12-29T09:00:00Z'};
+export function transaction(overrides:Partial<Transaction>={}):Transaction{return {id:'tx-1',workspaceId:'personal',accountId:'acct-1',type:'expense',categoryId:'Food',amount:1000,date:'2026-12-20T12:00:00+01:00',description:'Synthetic purchase',isRecurring:false,createdAt:'2026-12-20T12:00:00+01:00',updatedAt:'2026-12-20T11:00:00Z',source:'manual',...overrides}}

@@ -1,0 +1,1 @@
+export function StatusPills({network='Offline ready',ai='AI unavailable',queued=0}:{network?:string;ai?:string;queued?:number}){return <div className="status-pills"><span className="status-pill" role="status" aria-live="polite">{network}{queued?` (queued: ${queued})`:''}</span><span className="status-pill" role="status" aria-live="polite">{ai}</span></div>}
