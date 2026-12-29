@@ -1,0 +1,3 @@
+import { useState } from 'react';
+import { Button } from '../ui/Button';
+export function StepPatternQuestions({onBack,onNext}:{onBack:()=>void;onNext:(notes:string[])=>void}){const [answer,setAnswer]=useState('');return <div><h2>Spending pattern review</h2><p>The initial plan is generated locally. No API key is required.</p><label className="form-field">Confirm unusual or recurring spending<textarea value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Your concise notes"/></label><div className="step-actions"><Button variant="ghost" onClick={onBack}>Back</Button><Button onClick={()=>onNext(answer?[answer]:[])}>Continue</Button></div></div>}

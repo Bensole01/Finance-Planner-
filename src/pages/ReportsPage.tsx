@@ -1,0 +1,2 @@
+import { useFinanceStore } from '../store/useFinanceStore';
+export function ReportsPage(){const profiles=useFinanceStore(s=>s.patternProfiles);return <section className="route-page"><h1>Reports & Pattern Profile</h1>{profiles.map(p=><div className="glass-panel glass-base card" key={p.id}>Monthly expense average: <span className="mono">₦{p.monthlyExpenseAvg.toLocaleString()}</span></div>)}</section>}

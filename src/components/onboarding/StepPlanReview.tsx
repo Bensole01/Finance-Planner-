@@ -1,0 +1,3 @@
+import type { ProposedPlanDraft } from '../../types/finance';
+import { Button } from '../ui/Button';
+export function StepPlanReview({plan,onBack,onApprove}:{plan:ProposedPlanDraft;onBack:()=>void;onApprove:()=>void}){return <div><h2>Review plan</h2><p className="step-copy">{plan.rationaleSummary}</p>{plan.proposedBudgets.map(b=><div className="inset" key={b.name} style={{padding:10,margin:'6px 0'}}><b>{b.name}</b> · <span className="currency">₦{Math.round(b.monthlyAmount).toLocaleString()}</span></div>)}<div className="step-actions"><Button variant="ghost" onClick={onBack}>Back</Button><Button onClick={onApprove}>Approve & Activate My Plan</Button></div></div>}

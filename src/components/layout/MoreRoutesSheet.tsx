@@ -1,0 +1,2 @@
+import { Modal } from '../ui/Modal';
+export function MoreRoutesSheet({open,onClose,onNavigate}:{open:boolean;onClose:()=>void;onNavigate:(route:string)=>void}){return <Modal open={open} title="More" onClose={onClose}><div className="step-grid">{['Debts','Reports','Data Tracker','AI Pattern Profile','Settings'].map(r=><button key={r} className="button" onClick={()=>{onNavigate(r);onClose()}}>{r}</button>)}</div></Modal>}

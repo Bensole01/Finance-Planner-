@@ -1,0 +1,2 @@
+import { useFinanceStore } from '../store/useFinanceStore';
+export function SpendingPage(){const rows=useFinanceStore(s=>s.transactions);return <section className="route-page"><h1>Ledger</h1>{rows.length?rows.map(t=><div className="glass-panel glass-base card" key={t.id}>{t.description} · <span className="mono">₦{t.amount.toLocaleString()}</span><small>Occurred {t.date} · Imported {t.importedAt??t.createdAt}</small></div>):<p className="step-copy">No transactions yet</p>}</section>}
