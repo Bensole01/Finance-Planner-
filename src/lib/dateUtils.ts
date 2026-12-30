@@ -42,7 +42,7 @@ export function parseLagosDateTime(raw:string):Date {
   const match = normalized.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
   if (match) {
     const [,d,m,y,h='0',min='0',sec='0'] = match;
-    return fromZonedTime(`${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}T${h.padStart(2,'0')}:${min}:${sec}+01:00`, LAGOS_ZONE);
+    return fromZonedTime(`${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}T${h.padStart(2,'0')}:${min.padStart(2,'0')}:${sec.padStart(2,'0')}`, LAGOS_ZONE);
   }
   return new Date(normalized);
 }
