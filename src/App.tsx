@@ -29,7 +29,7 @@ export default function App(){
  if(store.settings.onboardingState!=='completed')return <><AmbientWaterBackdrop/><OnboardingStudio/></>;
  const navigate=(r:string)=>{if(r==='More'){setMore(true);return}if(r==='AI'){setChat(true);return}if(r==='Settings'){setSettings(true);return}if(r==='Plan')setRoute('Budgets');else setRoute(r)};
  let page;
- if(route==='Spending')page=<SpendingPage/>;else if(route==='Budgets'||route==='Plan')page=<BudgetsPage/>;else if(route==='Bills')page=<BillsPage/>;else if(route==='Goals')page=<GoalsPage/>;else if(route==='Debts')page=<DebtsPage/>;else if(route==='Reports'||route==='AI Pattern Profile')page=<ReportsPage/>;else if(route==='Data Tracker')page=<DataTrackerPage/>;else page=<OverviewPage onAdd={()=>setEntry(true)}/>;
+ if(route==='Spending')page=<SpendingPage/>;else if(route==='Budgets'||route==='Plan')page=<BudgetsPage/>;else if(route==='Bills')page=<BillsPage/>;else if(route==='Goals')page=<GoalsPage/>;else if(route==='Debts')page=<DebtsPage/>;else if(route==='Reports'||route==='AI Pattern Profile')page=<ReportsPage/>;else if(route==='Data Tracker')page=<DataTrackerPage/>;  else page=<OverviewPage onAdd={()=>setEntry(true)}/>;
  const approveImportedDraft=async(draft:Parameters<NonNullable<ComponentProps<typeof ImportReviewQueue>['onApprove']>>[0])=>{
   const account=store.accounts.find(a=>a.includeInSafeToSpend)||store.accounts[0];
   if(!account||draft.amount===null)return;
@@ -48,5 +48,5 @@ export default function App(){
    isHistoricalBaseline:timing.isHistoricalBaseline,affectsOpeningBalance
   });
  };
- return <><AmbientWaterBackdrop/><AppShell onNavigate={navigate} onAdd={()=>setEntry(true)}>{page}</AppShell><MoreRoutesSheet open={more} onClose={()=>setMore(false)} onNavigate={navigate}/><MoneyEntrySheet open={entry} onClose={()=>setEntry(false)} onReceipt={()=>setReceipt(true)}/><ReceiptImportPanel open={receipt} onClose={()=>setReceipt(false)} onReview={()=>setReview(true)}/><ImportReviewQueue open={review} onClose={()=>setReview(false)} onApprove={approveImportedDraft}/><ChatDrawer open={chat} onClose={()=>setChat(false)}/><SettingsDrawer open={settings} onClose={()=>setSettings(false)}/></>;
+ return <><AmbientWaterBackdrop/><AppShell activeRoute={route} onNavigate={navigate} onAdd={()=>setEntry(true)}>{page}</AppShell><MoreRoutesSheet open={more} onClose={()=>setMore(false)} onNavigate={navigate}/><MoneyEntrySheet open={entry} onClose={()=>setEntry(false)} onReceipt={()=>setReceipt(true)}/><ReceiptImportPanel open={receipt} onClose={()=>setReceipt(false)} onReview={()=>setReview(true)}/><ImportReviewQueue open={review} onClose={()=>setReview(false)} onApprove={approveImportedDraft}/><ChatDrawer open={chat} onClose={()=>setChat(false)}/><SettingsDrawer open={settings} onClose={()=>setSettings(false)}/></>;
 }

@@ -9,6 +9,7 @@ A local-first, offline-capable personal finance PWA for Nigeria. The app initial
 - `src/components/ui/`: shared water-glass components and accessibility primitives.
 - `src/components/layout/`: desktop rail, mobile floating navigation, and more-routes sheet.
 - `src/components/entry/`: money entry and receipt/statement review.
+- `src/components/ai/ChatDrawer.tsx`: conversational planner help with deterministic offline responses and advisory-only OpenRouter chat.
 - `src/pages/`: overview, ledger, budgets, bills, goals, debts, reports, and data tracker.
 - `src/db/`: Dexie IndexedDB schema and strict empty-state defaults.
 - `src/store/useFinanceStore.ts`: atomic local mutations and sync queue writes.
@@ -70,6 +71,7 @@ The optional keepalive workflow is `/.github/workflows/supabase-keepalive.yml`. 
 4. Keep prompt logging disabled for sensitive summaries where account privacy controls allow it.
 5. Use the editable model override or the default `openrouter/free` fallback.
 6. The app still builds plans offline; OpenRouter is optional.
+7. Planner chat uses an OpenRouter key saved in this browser, or provides a deterministic offline summary. It sends only aggregate planner totals and scrubbed chat text, and can explain or draft ideas but never changes financial records. A Cloudflare secret is not exposed to the static frontend.
 
 Free routing has request limits and billing guards. HTTP 402 can indicate exhausted credit or a negative balance. HTTP 429 means the request ceiling was reached.
 
