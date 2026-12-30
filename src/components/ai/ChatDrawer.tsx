@@ -24,7 +24,6 @@ export function ChatDrawer({open,onClose}:{open:boolean;onClose:()=>void}){
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
  const endRef=useRef<HTMLDivElement>(null);
- const hasLocalKey=typeof localStorage!=='undefined'&&!!localStorage.getItem('openRouterApiKey');
  useEffect(()=>{endRef.current?.scrollIntoView({behavior:'smooth',block:'end'})},[messages,busy]);
 
  const send=async(event?:FormEvent<HTMLFormElement>,suggestion?:string)=>{
@@ -45,16 +44,14 @@ export function ChatDrawer({open,onClose}:{open:boolean;onClose:()=>void}){
   setMessages(history);
   setDraft('');
   setError('');
-  if(!hasLocalKey){
-   setMessages([...history,{id:crypto.randomUUID(),role:'assistant',content:buildOfflineChatReply(text,context),offline:true}]);
-   return;
-  }
   setBusy(true);
   try{
    const reply=await requestOpenRouterChat(history.map(({role,content})=>({role,content})),formatPlannerChatContext(context),store.settings.selectedModel);
    setMessages([...history,{id:crypto.randomUUID(),role:'assistant',content:reply}]);
   }catch(cause){
-   setError(cause instanceof Error?cause.message:'The assistant could not reply. Please try again.');
+   const reason=cause instanceof Error?cause.message:'The assistant could not reply.';
+   setError(`${reason} An offline response is shown below.`);
+   setMessages([...history,{id:crypto.randomUUID(),role:'assistant',content:buildOfflineChatReply(text,context),offline:true}]);
   }finally{
    setBusy(false);
   }
@@ -62,7 +59,7 @@ export function ChatDrawer({open,onClose}:{open:boolean;onClose:()=>void}){
 
  return <Modal open={open} title="Planner chat" onClose={onClose}>
   <section className="chat-window" aria-label="Planner conversation">
-   <div className="chat-privacy"><Sparkles size={16}/><span>{hasLocalKey?'OpenRouter is optional. Your key is read from this browser only.':'Offline helper is ready. A saved browser key enables OpenRouter chat.'} Your finance records are never changed by chat.</span></div>
+   <div className="chat-privacy"><Sparkles size={16}/><span>Cloud chat uses the server-side OpenRouter key when available. Otherwise, a deterministic offline helper responds. Chat never changes financial records.</span></div>
    <div className="chat-messages" aria-live="polite" aria-relevant="additions text">
     {messages.map(line=><article className={`chat-line ${line.role}`} key={line.id}><span className="chat-avatar">{line.role==='assistant'?<Bot size={17}/>:<UserRound size={16}/>}</span><div className="chat-bubble"><p>{line.content}</p>{line.offline&&<small>Offline · based on saved planner totals</small>}</div></article>)}
     {busy&&<article className="chat-line assistant"><span className="chat-avatar"><Bot size={17}/></span><div className="chat-bubble chat-thinking"><LoaderCircle size={16}/> Thinking…</div></article>}

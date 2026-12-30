@@ -6,16 +6,21 @@ A local-first, offline-capable personal finance PWA for Nigeria. The app initial
 
 - `src/App.tsx`: onboarding gate and responsive route shell.
 - `src/components/onboarding/`: six-step onboarding studio.
-- `src/components/ui/`: shared water-glass components and accessibility primitives.
+- `src/components/ui/`: shared surface, typography, and accessibility primitives.
 - `src/components/layout/`: desktop rail, mobile floating navigation, and more-routes sheet.
 - `src/components/entry/`: money entry and receipt/statement review.
 - `src/components/ai/ChatDrawer.tsx`: conversational planner help with deterministic offline responses and advisory-only OpenRouter chat.
 - `src/pages/`: overview, ledger, budgets, bills, goals, debts, reports, and data tracker.
 - `src/db/`: Dexie IndexedDB schema and strict empty-state defaults.
 - `src/store/useFinanceStore.ts`: atomic local mutations and sync queue writes.
-- `src/lib/`: temporal, finance, pattern, backup, PII, OCR/PDF, CSV, OpenRouter, and Supabase logic.
+- `src/lib/`: temporal, finance, pattern, backup, PII, OCR/PDF, statement import, OpenRouter, and Supabase logic.
+- `worker/index.ts`: Cloudflare-hosted chat proxy; the OpenRouter key is read only from a Worker secret.
 - `supabase/migrations/001_finance_schema.sql`: owner-only tables and RLS policies.
 - `public/`: PWA manifest, icons, service-worker headers, and SPA fallback.
+
+## Visual system
+
+The interface follows the operating system color scheme and uses opaque, low-contrast surfaces rather than glass effects. Layout color is approximately 70% canvas, 25% surface, and 5% restrained accent; semantic positive/negative colors are reserved for financial status. Headings use a system serif, body text uses the native sans-serif stack, and currency values use tabular numerals. Focus indicators remain visible in both themes.
 
 ## Local development
 
@@ -47,7 +52,7 @@ Create `.env.local` from `.env.example` for local development. Supabase values a
 
 **Never** add private credentials, an OpenRouter key, a database password, or a private token to `.env.example`, frontend source, or GitHub Actions frontend variables.
 
-OpenRouter keys are entered in the app UI and stored only in browser `localStorage`. They are excluded from backups and Supabase records. Cloud sync defaults off.
+Cloud sync defaults off. Planner chat never reads an OpenRouter key from browser storage or sends one in frontend requests.
 
 ## Supabase setup
 
@@ -65,26 +70,22 @@ The optional keepalive workflow is `/.github/workflows/supabase-keepalive.yml`. 
 
 ## OpenRouter setup
 
-1. Create an OpenRouter account and obtain a client key.
-2. Enter the key in Onboarding or Settings. It remains only in `localStorage`.
-3. Use privacy controls appropriate for your use case. Free endpoints may route prompts to providers that log or train.
-4. Keep prompt logging disabled for sensitive summaries where account privacy controls allow it.
-5. Use the editable model override or the default `openrouter/free` fallback.
-6. The app still builds plans offline; OpenRouter is optional.
-7. Planner chat uses an OpenRouter key saved in this browser, or provides a deterministic offline summary. It sends only aggregate planner totals and scrubbed chat text, and can explain or draft ideas but never changes financial records. A Cloudflare secret is not exposed to the static frontend.
+1. Bind the existing OpenRouter credential to the Cloudflare Worker as `OPENROUTER_API_KEY` (for example, `npx wrangler secret put OPENROUTER_API_KEY`). Do not put it in frontend variables, source, or GitHub Actions.
+2. Deploy with `npm run build && npm run deploy:workers`. The Worker proxies `/api/chat`; its API key remains server-side.
+3. Planner chat sends scrubbed chat text and a compact aggregate planner snapshot. It can explain or draft ideas but never changes records. A deterministic offline response is used when the Worker is unavailable.
+4. Use provider privacy controls appropriate for your use case. Free endpoints may route prompts to providers that log or train.
+5. The app still builds plans offline; OpenRouter is optional. The model override is editable in Settings.
 
 Free routing has request limits and billing guards. HTTP 402 can indicate exhausted credit or a negative balance. HTTP 429 means the request ceiling was reached.
 
 ## Cloudflare Pages setup
 
-1. Connect the GitHub repository in Cloudflare Pages.
-2. Set build command to `npm run build`.
-3. Set output directory to `dist`.
-4. Set `VITE_SUPABASE_URL` and one public key variable if cloud sync is used.
-5. Deploy normally. The Pages-only `_redirects` file contains `/* /index.html 200` as the SPA fallback.
-6. Do not add a root `404.html` or a second catch-all redirect.
+1. For the chat Worker, deploy with `npm run deploy:workers` after configuring Cloudflare Wrangler authentication and binding `OPENROUTER_API_KEY`.
+2. GitHub Pages deployments use the workflow below and cannot execute the Worker API; chat then uses its offline response. Never add an OpenRouter key to GitHub Actions or `VITE_*` variables.
+3. Optional Supabase settings are public client identifiers only.
+4. The Pages-only `_redirects` file contains `/* /index.html 200` as the SPA fallback. Do not add a root `404.html` or a second catch-all redirect.
 
-For Workers Static Assets, set the build command to `npm run build` and the deploy command to `npm run deploy:workers`. The deploy script temporarily omits `dist/_redirects` because Workers Static Assets rejects the Pages catch-all fallback as an infinite redirect; the source file remains available for Pages deployments, while Wrangler's `not_found_handling` serves the SPA. The Cloudflare dashboard must deploy the built `dist` assets rather than its default Hello World worker.
+The deploy script temporarily omits `dist/_redirects` because Workers Static Assets rejects the Pages catch-all fallback as an infinite redirect; the source file remains available for Pages deployments, while Wrangler's `not_found_handling` serves the SPA.
 
 ## GitHub Pages and CI
 
